@@ -1,0 +1,51 @@
+# Ambiente local completo: banco + blog. Use pelo bin/pingo (veja COMO-RODAR.md).
+name: pingulino-blog
+
+services:
+  db:
+    image: postgres:18
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres
+    volumes:
+      - pgdata:/var/lib/postgresql
+    healthcheck:
+      test: ["CMD", "pg_isready", "-U", "postgres"]
+      interval: 2s
+      timeout: 3s
+      retries: 30
+
+  web:
+    build:
+      context: .
+      dockerfile: Dockerfile.dev
+    ports:
+      - "${PINGO_PORT:-3000}:3000"
+    environment:
+      DATABASE_HOST: db
+      DATABASE_USERNAME: postgres
+      DATABASE_PASSWORD: postgres
+      PORT: "3000"
+      SEED_ADMIN_PASSWORD: ${SEED_ADMIN_PASSWORD:-pingulino-dev}
+    volumes:
+      - .:/app
+      - bundle:/bundle
+    # Mantém o watcher do Tailwind vivo (ele encerra sem terminal) e religa se cair.
+    tty: true
+    init: true # recolhe processos órfãos (ex.: Chrome dos prints) sem derrubar o servidor
+    stdin_open: true
+    restart: unless-stopped
+    depends_on:
+      db:
+        condition: service_healthy
+
+volumes:
+  pgdata:
+  bundle:
+
+# Faixa de rede própria: funciona mesmo quando o Docker já tem muitas redes de outros projetos.
+networks:
+  default:
+    ipam:
+      config:
+        - subnet: ${PINGO_SUBNET:-10.250.77.0/24}

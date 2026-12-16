@@ -1,0 +1,11 @@
+{
+  "version": "0.0.1",
+  "configurations": [
+    {
+      "name": "pingo-blog",
+      "runtimeExecutable": "bin/pingo",
+      "runtimeArgs": ["iniciar", "--primeiro-plano"],
+      "port": 3000
+    }
+  ]
+}

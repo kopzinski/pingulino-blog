@@ -1,0 +1,154 @@
+#!/usr/bin/env bash
+# bin/pingo: roda o blog do Pingulino na sua máquina, sem instalar Ruby nem banco.
+# Só precisa do Docker Desktop aberto. Veja COMO-RODAR.md.
+set -euo pipefail
+
+cd "$(dirname "$0")/.."
+
+PORT="${PINGO_PORT:-3000}"
+URL="http://localhost:${PORT}"
+EMAIL="admin@pingulino.test"
+SENHA="${SEED_ADMIN_PASSWORD:-pingulino-dev}"
+
+azul() { printf "\033[36m%s\033[0m\n" "$*"; }
+verde() { printf "\033[32m%s\033[0m\n" "$*"; }
+erro() { printf "\033[31m%s\033[0m\n" "$*" >&2; }
+
+precisa_docker() {
+  if ! command -v docker > /dev/null 2>&1; then
+    erro "O Docker não está instalado."
+    echo "Instale o Docker Desktop: https://www.docker.com/products/docker-desktop/"
+    exit 1
+  fi
+  if ! docker info > /dev/null 2>&1; then
+    erro "O Docker está instalado, mas não está aberto."
+    echo "Abra o aplicativo Docker Desktop, espere a baleia ficar parada e rode o comando de novo."
+    exit 1
+  fi
+}
+
+precisa_rodando() {
+  if [ -z "$(docker compose ps --status running -q web 2> /dev/null)" ]; then
+    erro "O blog não está rodando. Rode primeiro: bin/pingo iniciar"
+    exit 1
+  fi
+}
+
+abrir() {
+  if command -v open > /dev/null 2>&1; then open "$1"
+  elif command -v xdg-open > /dev/null 2>&1; then xdg-open "$1" > /dev/null 2>&1 || true
+  fi
+}
+
+esperar_ficar_pronto() {
+  printf "Preparando o blog (na primeira vez demora alguns minutos)"
+  for _ in $(seq 1 300); do
+    if curl -fs "${URL}/up" > /dev/null 2>&1; then
+      echo
+      return 0
+    fi
+    if [ -z "$(docker compose ps --status running -q web 2> /dev/null)" ]; then
+      echo
+      erro "O blog parou ao iniciar. Últimas linhas do registro:"
+      docker compose logs --tail 40 web
+      exit 1
+    fi
+    printf "."
+    sleep 2
+  done
+  echo
+  erro "Demorou demais para iniciar. Veja o registro com: bin/pingo logs"
+  exit 1
+}
+
+mostrar_acesso() {
+  verde "Pronto! O blog está rodando."
+  echo
+  echo "  Blog:   ${URL}"
+  echo "  Painel: ${URL}/painel"
+  echo "  Login:  ${EMAIL}"
+  echo "  Senha:  ${SENHA}"
+  echo
+  echo "Para parar: bin/pingo parar"
+}
+
+case "${1:-ajuda}" in
+  iniciar)
+    precisa_docker
+    if [ "${2:-}" = "--primeiro-plano" ]; then
+      exec docker compose up --build
+    fi
+    azul "Iniciando o blog do Pingulino…"
+    docker compose up -d --build
+    esperar_ficar_pronto
+    mostrar_acesso
+    if [ -z "${PINGO_NO_OPEN:-}" ]; then abrir "${URL}/painel"; fi
+    ;;
+
+  parar)
+    precisa_docker
+    docker compose stop
+    verde "Blog parado. Os dados continuam guardados."
+    ;;
+
+  status)
+    precisa_docker
+    if curl -fs "${URL}/up" > /dev/null 2>&1; then mostrar_acesso; else echo "O blog não está rodando."; fi
+    ;;
+
+  logs)
+    precisa_docker
+    docker compose logs -f --tail 100 web
+    ;;
+
+  prints)
+    precisa_docker
+    precisa_rodando
+    shift
+    azul "Tirando prints (computador e celular)…"
+    docker compose exec -T web bin/rails prints "PRINTS_PAGES=${*:-}"
+    verde "Prints salvos na pasta tmp/prints"
+    if [ -z "${PINGO_NO_OPEN:-}" ]; then abrir tmp/prints; fi
+    ;;
+
+  testes)
+    precisa_docker
+    precisa_rodando
+    docker compose exec -T web bin/rails test
+    ;;
+
+  resetar)
+    precisa_docker
+    precisa_rodando
+    echo "Isso apaga os posts e dados DESTA MÁQUINA e volta para os dados de exemplo."
+    echo "Não afeta o blog no ar."
+    read -r -p "Continuar? (s/N) " resposta
+    if [ "${resposta}" = "s" ] || [ "${resposta}" = "S" ]; then
+      docker compose exec -T -e DISABLE_DATABASE_ENVIRONMENT_CHECK=1 web bin/rails db:reset
+      verde "Dados de exemplo restaurados."
+    else
+      echo "Nada foi apagado."
+    fi
+    ;;
+
+  console)
+    precisa_docker
+    precisa_rodando
+    docker compose exec web bin/rails console
+    ;;
+
+  ajuda | *)
+    cat << TXT
+Blog do Pingulino: comandos
+
+  bin/pingo iniciar        Liga o blog e abre o painel no navegador
+  bin/pingo parar          Desliga o blog (os dados ficam guardados)
+  bin/pingo status         Mostra se está rodando e o endereço
+  bin/pingo prints [url]   Tira prints das telas principais (ou das páginas indicadas)
+  bin/pingo testes         Roda os testes automáticos
+  bin/pingo logs           Mostra o registro do servidor (Ctrl+C para sair)
+  bin/pingo resetar        Volta para os dados de exemplo (apaga os dados locais)
+  bin/pingo console        Console do Rails (para quem é técnico)
+TXT
+    ;;
+esac

@@ -1,0 +1,36 @@
+pt-BR:
+  activerecord:
+    models:
+      post: Post
+      trip: Viagem
+      place: Lugar
+    attributes:
+      post:
+        title: Título
+        excerpt: Chamada
+        body: Texto
+        kind: Tipo
+        status: Status
+        author: Assinado por
+        trip: Viagem
+        cover: Capa
+        published_at: Data de publicação
+        tag_list: Tags
+  enums:
+    post:
+      kind: { story: Relato, itinerary: Roteiro, guide: Guia de dicas }
+      status: { draft: Rascunho, review: Em revisão, published: Publicado, archived: Arquivado }
+      origin: { panel: Painel, claude: Claude }
+    stop:
+      kind: { visit: visita, museum: museu, meal: refeição, cafe: café, shopping: compras, lodging: hospedagem, transport: deslocamento, event: evento }
+      outcome: { done: feito, turned_back: tentamos e voltamos, next_time: ficou pra próxima }
+    trip:
+      transport_mode: { car: de carro, plane: de avião, bus: de ônibus, mixed: vários meios }
+    place:
+      admission: { free_access: Livre, free: Gratuito, paid: Pago, unknown: A confirmar }
+      vehicle: { any: qualquer carro, four_by_four: só 4x4, on_foot: só a pé }
+    price:
+      unit: { per_person: por pessoa, per_group: por grupo, per_night: por noite, per_vehicle: por veículo }
+      source: { paid: pagamos, official_site: site oficial, on_site_sign: placa no local, estimate: estimativa, reported: informado }
+    tip:
+      kind: { tip: Dica do Pingo, warning: Atenção, trivia: Curiosidade }

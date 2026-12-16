@@ -1,0 +1,26 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+  <head>
+    <title><%= [content_for(:title), "Painel Pingulino"].compact.join(" · ") %></title>
+    <%= render "layouts/head" %>
+  </head>
+  <body class="min-h-screen bg-[#f6f9fa]">
+    <header class="bg-white border-b border-line">
+      <div class="mx-auto max-w-6xl px-4 h-16 flex items-center justify-between gap-4">
+        <%= link_to painel_root_path, class: "flex items-center gap-2 font-display text-lg font-bold" do %>
+          <%= render "shared/logo", class: "size-8" %> <span>Painel <span class="hidden sm:inline">do Pingulino</span></span>
+        <% end %>
+        <nav class="flex items-center gap-1 sm:gap-3 text-[15px] font-bold">
+          <%= link_to "Meus posts", painel_root_path, class: "px-3 py-2 rounded-lg hover:bg-ice-50" %>
+          <%= link_to "Ver o blog", root_path, class: "px-3 py-2 rounded-lg hover:bg-ice-50 hidden sm:inline" %>
+          <span class="text-mute font-semibold hidden md:inline"><%= Current.user.name %></span>
+          <%= button_to "Sair", session_path, method: :delete, class: "px-3 py-2 rounded-lg hover:bg-ice-50 cursor-pointer" %>
+        </nav>
+      </div>
+    </header>
+    <% flash.each do |type, message| %>
+      <div class="mx-auto max-w-6xl px-4 mt-4"><p class="rounded-xl <%= type == "alert" ? "bg-sand text-sand-ink" : "bg-ice-50" %> px-4 py-3 font-semibold"><%= message %></p></div>
+    <% end %>
+    <%= yield %>
+  </body>
+</html>

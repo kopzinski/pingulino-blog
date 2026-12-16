@@ -1,7 +1,7 @@
 # Árvore de destinos (país > estado > região > cidade > local) e ficha prática do lugar.
 class Place < ApplicationRecord
   include Sluggable
-  slug_from :name
+  slug_from :name, scope: :parent_id
 
   belongs_to :parent, class_name: "Place", optional: true
   has_many :children, class_name: "Place", foreign_key: :parent_id, dependent: :restrict_with_error, inverse_of: :parent

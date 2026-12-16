@@ -6,7 +6,7 @@
     <ul class="mt-8 space-y-4">
       <% @posts.each do |post| %>
         <li>
-          <h2 class="text-xl font-semibold"><%= post.title %></h2>
+          <h2 class="text-xl font-semibold"><%= link_to post.title, post_path(post.slug), class: "hover:text-ice" %></h2>
           <p class="text-gray-600"><%= post.excerpt %></p>
         </li>
       <% end %>

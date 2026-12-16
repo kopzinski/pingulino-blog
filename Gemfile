@@ -53,10 +53,16 @@ group :development do
   gem "web-console"
 end
 
-group :test do
-  # Use system testing [https://guides.rubyonrails.org/testing.html#system-testing]
+group :development, :test do
+  # Navegador headless para testes de sistema e para os prints (bin/pingo prints)
   gem "capybara"
+  gem "cuprite"
+end
+
+group :test do
   gem "selenium-webdriver"
 end
 
 gem "lexxy", "~> 1.0"
+
+gem "rails-i18n", "~> 8.1"

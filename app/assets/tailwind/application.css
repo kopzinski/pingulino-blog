@@ -1,1 +1,39 @@
 @import "tailwindcss";
+
+@theme {
+  --color-ice: #0a6b8c;
+  --color-ice-dark: #08546e;
+  --color-ice-50: #e3f4fa;
+  --color-beak: #ff6a13;
+  --color-beak-ink: #c44a00;
+  --color-sand: #f7e7cc;
+  --color-sand-ink: #5a3a12;
+  --color-ink: #12171a;
+  --color-mute: #55626a;
+  --color-line: #dfe6ea;
+  --font-display: "Baloo 2", ui-sans-serif, system-ui, sans-serif;
+  --font-sans: "Nunito Sans", ui-sans-serif, system-ui, sans-serif;
+}
+
+@layer base {
+  body { @apply bg-white text-ink font-sans antialiased; }
+  h1, h2, h3 { @apply font-display leading-tight; }
+}
+
+@utility btn { @apply inline-flex items-center justify-center gap-2 min-h-11 px-4 rounded-xl font-bold text-[15px] cursor-pointer transition-colors focus-visible:outline-3 focus-visible:outline-beak focus-visible:outline-offset-2; }
+@utility btn-primary { @apply btn bg-beak text-white hover:bg-beak-ink; }
+@utility btn-ice { @apply btn bg-ice text-white hover:bg-ice-dark; }
+@utility btn-ghost { @apply btn bg-white text-ink border border-line hover:bg-ice-50; }
+@utility field { @apply block w-full rounded-xl border border-line bg-white px-3 py-2.5 text-base focus:border-ice focus:outline-2 focus:outline-ice/30; }
+@utility label { @apply block text-sm font-bold text-mute mb-1; }
+@utility chip { @apply inline-flex items-center rounded-full px-2.5 py-0.5 text-[13px] font-bold whitespace-nowrap; }
+
+/* Texto do post (Action Text / Lexxy) */
+.post-body p { margin: 0 0 1em; }
+.post-body h2 { font-family: var(--font-display); font-size: 1.75rem; font-weight: 700; line-height: 1.15; margin: 1.6em 0 .5em; }
+.post-body h3 { font-family: var(--font-display); font-size: 1.35rem; font-weight: 700; margin: 1.4em 0 .4em; }
+.post-body ul { list-style: disc; padding-left: 1.4em; margin: 0 0 1em; }
+.post-body ol { list-style: decimal; padding-left: 1.4em; margin: 0 0 1em; }
+.post-body a { color: var(--color-ice); text-decoration: underline; }
+.post-body blockquote { border-left: 4px solid var(--color-beak); padding-left: 1em; color: var(--color-mute); margin: 0 0 1em; }
+.post-body img { border-radius: 1rem; }

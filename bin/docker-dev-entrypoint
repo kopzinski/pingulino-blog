@@ -1,0 +1,14 @@
+#!/bin/bash
+set -e
+
+# Instala as gems só quando o Gemfile mudou (ficam guardadas no volume "bundle").
+bundle check > /dev/null 2>&1 || bundle install
+
+rm -f tmp/pids/server.pid
+
+# Na primeira vez cria o banco e carrega os dados de exemplo; depois só aplica migrações novas.
+if [ "$1" = "bin/dev" ]; then
+  bin/rails db:prepare
+fi
+
+exec "$@"
