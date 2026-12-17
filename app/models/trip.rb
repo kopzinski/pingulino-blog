@@ -21,6 +21,6 @@ class Trip < ApplicationRecord
   private
 
   def ends_after_start
-    errors.add(:ends_on, "deve ser depois do início") if starts_on && ends_on && ends_on < starts_on
+    errors.add(:ends_on, :before_start) if starts_on && ends_on && ends_on < starts_on
   end
 end

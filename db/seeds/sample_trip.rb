@@ -25,26 +25,26 @@ ActiveRecord::Base.transaction do
   end
 
   argentina = place.("Argentina", kind: :country)
-  lagos = place.("Região dos Lagos Gelados", parent: argentina, kind: :region)
-  escarcha = place.("Puerto Escarcha", parent: lagos, kind: :city)
-  brasil = place.("Brasil", kind: :country)
-  origem = place.("Cidade de Origem", parent: brasil, kind: :city)
+  lakes_region = place.("Região dos Lagos Gelados", parent: argentina, kind: :region)
+  escarcha_town = place.("Puerto Escarcha", parent: lakes_region, kind: :city)
+  brazil = place.("Brasil", kind: :country)
+  hometown = place.("Cidade de Origem", parent: brazil, kind: :city)
 
   checked = Date.new(2026, 7, 11)
-  spot = ->(name, category, **attrs) { place.(name, parent: escarcha, category: category, info_checked_on: checked, **attrs) }
+  spot = ->(name, category, **attrs) { place.(name, parent: escarcha_town, category: category, info_checked_on: checked, **attrs) }
 
-  museu = spot.("Museu do Gelo Azul", :museum, admission: :paid, hours_text: "Ter a dom, 10h às 18h")
-  mirante = spot.("Mirante do Pinguim Torto", :viewpoint, admission: :free_access, vehicle: :four_by_four,
+  ice_museum = spot.("Museu do Gelo Azul", :museum, admission: :paid, hours_text: "Ter a dom, 10h às 18h")
+  viewpoint = spot.("Mirante do Pinguim Torto", :viewpoint, admission: :free_access, vehicle: :four_by_four,
                   altitude_m: 1240, access_notes: "Estrada de rípio de 9 km. Com neve, só de 4x4 ou a pé.")
-  teleferico = spot.("Teleférico Cerro Branco", :attraction, admission: :paid, hours_text: "Todos os dias, 9h às 17h",
+  cable_car = spot.("Teleférico Cerro Branco", :attraction, admission: :paid, hours_text: "Todos os dias, 9h às 17h",
                      payment_notes: "Só cartão na bilheteria.")
-  cafe = spot.("Café La Foca", :cafe, admission: :free_access, hours_text: "Todos os dias, 8h às 20h")
-  parrilla = spot.("Parrilla Dos Hielos", :restaurant, admission: :free_access, payment_notes: "Desconto pagando em espécie.")
+  cafe_la_foca = spot.("Café La Foca", :cafe, admission: :free_access, hours_text: "Todos os dias, 8h às 20h")
+  steakhouse = spot.("Parrilla Dos Hielos", :restaurant, admission: :free_access, payment_notes: "Desconto pagando em espécie.")
   hostel = spot.("Hostel Iglú", :lodging)
 
   trip = Trip.find_or_initialize_by(slug: "exemplo-puerto-escarcha-2026")
   trip.update!(title: "Exemplo: Puerto Escarcha, inverno 2026", starts_on: Date.new(2026, 7, 10), ends_on: Date.new(2026, 7, 13),
-               origin_place: origem, transport_mode: :plane, occasion: "férias de inverno (exemplo)",
+               origin_place: hometown, transport_mode: :plane, occasion: "férias de inverno (exemplo)",
                party: "Pingo e família (exemplo)", main_currency: "ARS",
                summary: "Viagem fictícia de quatro dias, usada como dado de desenvolvimento.")
 
@@ -59,22 +59,22 @@ ActiveRecord::Base.transaction do
   end
 
   days = [
-    [ "Sexta: chegada e chocolate quente", escarcha, [
+    [ "Sexta: chegada e chocolate quente", escarcha_town, [
       [ :transport, "Voo até Puerto Escarcha", nil ],
       [ :lodging, "Check-in no Hostel Iglú", hostel ],
-      [ :cafe, "Café La Foca", cafe ]
+      [ :cafe, "Café La Foca", cafe_la_foca ]
     ] ],
-    [ "Sábado: museu e teleférico", escarcha, [
-      [ :museum, "Museu do Gelo Azul", museu ],
-      [ :visit, "Teleférico Cerro Branco", teleferico ],
-      [ :meal, "Jantar na Parrilla Dos Hielos", parrilla ]
+    [ "Sábado: museu e teleférico", escarcha_town, [
+      [ :museum, "Museu do Gelo Azul", ice_museum ],
+      [ :visit, "Teleférico Cerro Branco", cable_car ],
+      [ :meal, "Jantar na Parrilla Dos Hielos", steakhouse ]
     ] ],
-    [ "Domingo: o mirante que ficou pra próxima", escarcha, [
-      [ :visit, "Mirante do Pinguim Torto", mirante, { outcome: :turned_back, notes: "Neve na estrada, sem 4x4." } ],
-      [ :cafe, "Café La Foca de novo", cafe ]
+    [ "Domingo: o mirante que ficou pra próxima", escarcha_town, [
+      [ :visit, "Mirante do Pinguim Torto", viewpoint, { outcome: :turned_back, notes: "Neve na estrada, sem 4x4." } ],
+      [ :cafe, "Café La Foca de novo", cafe_la_foca ]
     ] ],
     [ "Segunda: volta pra casa", nil, [
-      [ :transport, "Voo de volta", origem ]
+      [ :transport, "Voo de volta", hometown ]
     ] ]
   ]
 
@@ -88,9 +88,9 @@ ActiveRecord::Base.transaction do
   end
 
   [
-    [ museu, "inteira", 1_500_000, false, :per_person, nil ],
-    [ museu, "até 6 anos", 0, false, :per_person, "grátis até 6 anos" ],
-    [ teleferico, "ida e volta", 3_200_000, true, :per_person, nil ],
+    [ ice_museum, "inteira", 1_500_000, false, :per_person, nil ],
+    [ ice_museum, "até 6 anos", 0, false, :per_person, "grátis até 6 anos" ],
+    [ cable_car, "ida e volta", 3_200_000, true, :per_person, nil ],
     [ hostel, "quarto família", 9_000_000, false, :per_night, nil ]
   ].each do |pl, label, cents, approx, unit, notes|
     Price.find_or_initialize_by(place: pl, label: label, observed_on: checked).update!(
@@ -111,10 +111,10 @@ ActiveRecord::Base.transaction do
   )
 
   [
-    [ :tip, "Leve pesos em espécie: a parrilla dá desconto.", parrilla ],
-    [ :warning, "A bilheteria do teleférico só aceita cartão.", teleferico ],
-    [ :warning, "Com neve, deixe o mirante pra outro dia se não tiver 4x4.", mirante ],
-    [ :trivia, "O museu tem uma parede de gelo de verdade.", museu ]
+    [ :tip, "Leve pesos em espécie: a parrilla dá desconto.", steakhouse ],
+    [ :warning, "A bilheteria do teleférico só aceita cartão.", cable_car ],
+    [ :warning, "Com neve, deixe o mirante pra outro dia se não tiver 4x4.", viewpoint ],
+    [ :trivia, "O museu tem uma parede de gelo de verdade.", ice_museum ]
   ].each do |kind, body, pl|
     Tip.find_or_create_by!(post: post, body: body) { |t| t.kind = kind; t.place = pl }
   end

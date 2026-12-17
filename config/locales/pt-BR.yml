@@ -6,6 +6,10 @@ pt-BR:
           attributes:
             base:
               place_or_stop_required: precisa de um lugar ou de uma parada
+        trip:
+          attributes:
+            ends_on:
+              before_start: deve ser depois do início
     models:
       post: Post
       trip: Viagem
