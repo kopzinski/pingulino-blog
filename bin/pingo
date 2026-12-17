@@ -115,7 +115,7 @@ case "${1:-help}" in
   test | testes)
     require_docker
     require_running
-    docker compose exec -T web bin/rails test
+    docker compose exec -T web bin/rails test:all
     ;;
 
   reset | resetar)
