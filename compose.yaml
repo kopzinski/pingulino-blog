@@ -1,4 +1,4 @@
-# Ambiente local completo: banco + blog. Use pelo bin/pingo (veja COMO-RODAR.md).
+# Full local environment: database + blog. Run it through bin/pingo (see COMO-RODAR.md).
 name: pingulino-blog
 
 services:
@@ -30,9 +30,9 @@ services:
     volumes:
       - .:/app
       - bundle:/bundle
-    # Mantém o watcher do Tailwind vivo (ele encerra sem terminal) e religa se cair.
+    # Keep the Tailwind watcher alive (it exits without a TTY) and restart the service if it dies.
     tty: true
-    init: true # recolhe processos órfãos (ex.: Chrome dos prints) sem derrubar o servidor
+    init: true # reap orphaned processes (e.g. screenshot Chrome) without taking the server down
     stdin_open: true
     restart: unless-stopped
     depends_on:
@@ -43,7 +43,7 @@ volumes:
   pgdata:
   bundle:
 
-# Faixa de rede própria: funciona mesmo quando o Docker já tem muitas redes de outros projetos.
+# Dedicated subnet: works even when Docker's default address pools are exhausted by other projects.
 networks:
   default:
     ipam:

@@ -1,4 +1,4 @@
-module Painel
+module Studio
   class PostsController < BaseController
     before_action :set_post, only: %i[edit update destroy preview]
 
@@ -16,10 +16,10 @@ module Painel
 
     def create
       author = Current.user.authors.first
-      return redirect_to(painel_root_path, alert: "Você ainda não está ligado a nenhum perfil de autor.") unless author
+      return redirect_to(studio_root_path, alert: "Você ainda não está ligado a nenhum perfil de autor.") unless author
 
       post = Post.create!(title: "Novo post", author: author, created_by: Current.user, origin: :panel)
-      redirect_to edit_painel_post_path(post)
+      redirect_to edit_studio_post_path(post)
     end
 
     def edit
@@ -33,7 +33,7 @@ module Painel
 
       respond_to do |format|
         if @post.save
-          format.html { redirect_to edit_painel_post_path(@post), notice: transition_notice(params[:transition]) }
+          format.html { redirect_to edit_studio_post_path(@post), notice: transition_notice(params[:transition]) }
           format.json { render json: { saved_at: l(@post.updated_at, format: "%H:%M"), slug: @post.slug } }
         else
           format.html { render :edit, status: :unprocessable_entity }
@@ -44,7 +44,7 @@ module Painel
 
     def destroy
       @post.destroy!
-      redirect_to painel_root_path, notice: "Post apagado."
+      redirect_to studio_root_path, notice: "Post apagado."
     end
 
     def preview

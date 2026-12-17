@@ -1,10 +1,11 @@
-# Viagem de exemplo FICTÍCIA, só para desenvolvimento local. Rode com: bin/rails db:seed (idempotente).
+# FICTIONAL sample trip, for local development only. Run with: bin/rails db:seed (idempotent).
 #
-# Tudo aqui é inventado: a cidade de Puerto Escarcha, os lugares, horários, preços e cotações.
-# Ela existe para exercitar o modelo (preço em moeda estrangeira, cotação manual do dia da viagem,
-# paradas que não deram certo, dicas por lugar). Não use dados reais de viagens neste arquivo.
+# Everything here is made up: the town of Puerto Escarcha, its places, hours, prices and exchange rates.
+# It exists to exercise the data model (prices in a foreign currency, a manual exchange rate from the
+# day of the trip, stops that did not work out, tips tied to places). Never put real trip data here.
+# Record values stay in pt-BR because they are site content.
 #
-# Login local: admin@pingulino.test, senha em SEED_ADMIN_PASSWORD ou o padrão abaixo.
+# Local login: admin@pingulino.test, password from SEED_ADMIN_PASSWORD or the default below.
 
 ActiveRecord::Base.transaction do
   admin = User.find_or_initialize_by(email_address: "admin@pingulino.test")
@@ -47,7 +48,7 @@ ActiveRecord::Base.transaction do
                party: "Pingo e família (exemplo)", main_currency: "ARS",
                summary: "Viagem fictícia de quatro dias, usada como dado de desenvolvimento.")
 
-  # Cotações manuais "do dia da viagem" (inventadas). Notação: 1 base = rate quote.
+  # Manual rates "from the day of the trip" (made up). Notation: 1 base = rate quote.
   [
     [ Date.new(2026, 7, 10), "USD", "ARS", 1250, :official, false ],
     [ Date.new(2026, 7, 10), "USD", "ARS", 1310, :blue, true ],
@@ -123,5 +124,5 @@ ActiveRecord::Base.transaction do
   end
 end
 
-puts "Seeds de exemplo ok: #{Place.count} lugares, #{Stop.count} paradas, #{Price.count} preços, " \
-     "#{ExchangeRate.count} cotações, #{Tip.count} dicas, #{Post.count} post."
+puts "Sample seed ok: #{Place.count} places, #{Stop.count} stops, #{Price.count} prices, " \
+     "#{ExchangeRate.count} exchange rates, #{Tip.count} tips, #{Post.count} post."

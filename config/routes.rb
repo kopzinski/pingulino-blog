@@ -2,7 +2,7 @@ Rails.application.routes.draw do
   resource :session
   resources :passwords, param: :token
 
-  namespace :painel do
+  namespace :studio, path: "painel" do
     root "posts#index"
     resources :posts, except: %i[show new] do
       member do

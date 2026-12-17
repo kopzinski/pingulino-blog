@@ -15,7 +15,7 @@ module PostsHelper
     end
   end
 
-  # "Cerca de R$ 38 inteira" + conversões pela cotação da viagem quando a moeda não é real.
+  # "cerca de R$ 38 inteira", plus conversions at the trip's exchange rate when the currency is not BRL.
   def price_line(price)
     parts = []
     value = price.free? ? "grátis" : money(price.amount, price.currency)

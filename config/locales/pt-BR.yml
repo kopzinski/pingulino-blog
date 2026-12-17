@@ -1,5 +1,11 @@
 pt-BR:
   activerecord:
+    errors:
+      models:
+        price:
+          attributes:
+            base:
+              place_or_stop_required: precisa de um lugar ou de uma parada
     models:
       post: Post
       trip: Viagem

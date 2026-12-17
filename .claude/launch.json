@@ -4,7 +4,7 @@
     {
       "name": "pingo-blog",
       "runtimeExecutable": "bin/pingo",
-      "runtimeArgs": ["iniciar", "--primeiro-plano"],
+      "runtimeArgs": ["start", "--foreground"],
       "port": 3000
     }
   ]

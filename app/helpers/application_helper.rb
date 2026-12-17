@@ -1,7 +1,7 @@
 module ApplicationHelper
   CURRENCY_PREFIX = { "BRL" => "R$", "USD" => "US$", "EUR" => "€" }.freeze
 
-  # Rótulo em português de um enum: enum_label(post, :status) => "Rascunho"
+  # Translated label for an enum value: enum_label(post, :status) => "Rascunho"
   def enum_label(record, attribute, value = nil)
     value ||= record.public_send(attribute)
     return if value.blank?

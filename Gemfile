@@ -54,7 +54,7 @@ group :development do
 end
 
 group :development, :test do
-  # Navegador headless para testes de sistema e para os prints (bin/pingo prints)
+  # Headless browser for system tests and screenshots (bin/pingo screenshots)
   gem "capybara"
   gem "cuprite"
 end

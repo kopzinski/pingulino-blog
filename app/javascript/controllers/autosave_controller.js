@@ -1,6 +1,6 @@
 import { Controller } from "@hotwired/stimulus"
 
-// Salva o post sozinho enquanto a autora escreve.
+// Saves the post automatically while the author types.
 export default class extends Controller {
   static targets = ["status"]
   static values = { url: String, delay: { type: Number, default: 1500 } }

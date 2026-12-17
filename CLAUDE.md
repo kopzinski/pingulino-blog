@@ -1,32 +1,37 @@
-# Regras do projeto para o Claude
+# Project rules for Claude
 
-Blog Pingulino Aventureiro. Leia [`docs/arquitetura.md`](docs/arquitetura.md) antes de mexer no modelo de dados.
+Pingulino Aventureiro travel blog. Read [`docs/architecture.md`](docs/architecture.md) before changing the data model.
 
-## Este repositório é público
+## Language
 
-Tudo que entra num commit fica público para sempre (inclusive no histórico). Antes de commitar:
+- **English** for everything a developer reads: identifiers, comments, test names, docs, commit messages, PR titles and descriptions.
+- **Brazilian Portuguese** for everything a site user reads: views, flash messages, emails, validation messages (via `config/locales/pt-BR.yml`), and blog content. Internationalization comes later; keep user-facing strings easy to extract.
+- Exception: material aimed at non-technical Brazilian collaborators (`COMO-RODAR.md` and the output of `bin/pingo`) stays in Portuguese.
 
-- **Nada de segredos.** Nunca commitar `config/master.key`, `config/credentials/*.key`, `.env*`, tokens, chaves de API, dumps de banco ou cookies. Segredos de produção vão em variáveis de ambiente do Railway.
-- **Nada de dados pessoais.** Sem e-mails, telefones, endereços ou nomes reais de autores, leitores, familiares ou terceiros. Em testes e seeds use `@pingulino.test` / `example.com`.
-- **Nada de conteúdo real de negócio.** Rascunhos reais, roteiros, fotos, preços negociados, métricas de acesso, guias de voz reais dos autores e planos comerciais ficam no banco de produção, não no repo. Seeds e fixtures são **fictícios** (`db/seeds/exemplo.rb`).
-- **Nada de lixo local.** Prints, logs, `tmp/`, `storage/` e arquivos de editor não entram.
-- Na dúvida, rode o agente `portfolio-guard` antes de commitar.
+## This repository is public
 
-## Arquitetura e código
+Everything committed is public forever, including history. Before committing:
 
-- Monólito Rails 8 + Hotwire. Sem SPA, sem build de JS, sem gem de admin pronta: o painel é feito à mão em `app/controllers/painel`.
-- Textos de interface em português do Brasil; identificadores de código em inglês.
-- Enums como string (`enum :x, { a: "a" }`), com `prefix:` quando o nome colidir.
-- Preço em centavos e na moeda original; câmbio manual por viagem. Nunca converter ao salvar.
-- O Claude (no código e no produto) nunca publica post: publicar é ação humana no painel.
-- Seeds de produção não podem criar senha padrão (ver `db/seeds.rb`).
+- **No secrets.** Never commit `config/master.key`, `config/credentials/*.key`, `.env*`, tokens, API keys, database dumps or cookies. Production secrets live in Railway environment variables.
+- **No personal data.** No real emails, phone numbers, addresses, or names of authors, readers, family members or third parties. Use `@pingulino.test` / `example.com` in tests and seeds.
+- **No real business content.** Real drafts, itineraries, photos, negotiated prices, traffic metrics, the authors' real voice guides and business plans stay in the production database, never in the repo. Seeds and fixtures are **fictional** (`db/seeds/sample_trip.rb`).
+- **No local clutter.** Screenshots, logs, `tmp/`, `storage/` and editor files stay out.
+- When in doubt, run the `portfolio-guard` agent before committing.
 
-## Como rodar e verificar
+## Architecture and code
 
-- `bin/pingo iniciar`, `bin/pingo testes`, `bin/pingo prints` (ver [`COMO-RODAR.md`](COMO-RODAR.md)).
-- Antes de dizer que terminou: testes passando, `bin/rubocop` limpo e, se mexeu em tela, prints conferidos.
+- Rails 8 monolith with Hotwire. No SPA, no JS build step, no off-the-shelf admin gem: the writing studio is hand-built in `app/controllers/studio` (served under `/painel`).
+- String-backed enums (`enum :x, { a: "a" }`), with `prefix:` when names collide.
+- Prices in cents and in the original currency; exchange rates are entered by hand per trip. Never convert on save.
+- Claude (in the code and in the product) never publishes a post: publishing is a human action in the studio.
+- Production seeds must never create a default password (see `db/seeds.rb`).
 
-## Commits
+## Running and verifying
 
-- Mensagem em português, no imperativo, dizendo o que muda para quem usa.
-- Commits feitos com o Claude levam o trailer `Co-Authored-By: Claude ...`. O uso de IA é parte do portfólio e não é escondido (ver [`docs/uso-de-ia.md`](docs/uso-de-ia.md)).
+- `bin/pingo start`, `bin/pingo test`, `bin/pingo screenshots` (see [`COMO-RODAR.md`](COMO-RODAR.md)).
+- Before calling something done: tests pass, `bin/rubocop` is clean and, for UI changes, screenshots were checked.
+
+## Commits and PRs
+
+- English, imperative mood, subject line under ~72 characters, saying what changes and why.
+- Commits made with Claude carry the `Co-Authored-By: Claude ...` trailer. AI usage is part of the portfolio and is never hidden (see [`docs/ai-usage.md`](docs/ai-usage.md)).

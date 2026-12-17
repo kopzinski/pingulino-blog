@@ -1,4 +1,4 @@
-# Gera o slug a partir de um atributo (title/name) e garante que não repete.
+# Builds the slug from an attribute (title/name) and keeps it unique.
 module Sluggable
   extend ActiveSupport::Concern
 

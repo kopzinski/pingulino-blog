@@ -37,18 +37,18 @@
 /app/assets/builds/*
 !/app/assets/builds/.keep
 
-# Credenciais por ambiente e configurações locais
+# Per-environment credential keys and local settings
 /config/credentials/*.key
 /.claude/settings.local.json
 /.claude/worktrees/
 
-# Arquivos de sistema e editor
+# OS and editor files
 .DS_Store
 *.swp
 .idea/
 .vscode/
 
-# Dumps e exportações de banco (dados reais nunca entram no repo)
+# Database dumps and exports (real data never goes into the repo)
 *.dump
 *.sql
 !/db/structure.sql

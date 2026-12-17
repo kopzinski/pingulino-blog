@@ -1,11 +1,11 @@
 <% content_for :title, @post.title %>
-<%= form_with model: @post, url: painel_post_path(@post), method: :patch,
-      data: { controller: "autosave", autosave_url_value: painel_post_path(@post, format: :json),
+<%= form_with model: @post, url: studio_post_path(@post), method: :patch,
+      data: { controller: "autosave", autosave_url_value: studio_post_path(@post, format: :json),
               action: "input->autosave#schedule change->autosave#schedule lexxy:change->autosave#schedule" } do |f| %>
   <main class="mx-auto max-w-6xl px-4 py-6 grid gap-6 lg:grid-cols-[minmax(0,1fr)_320px]">
     <div class="min-w-0">
       <div class="flex flex-wrap items-center gap-2 text-sm">
-        <%= link_to "← Meus posts", painel_root_path, class: "font-bold text-ice hover:underline" %>
+        <%= link_to "← Meus posts", studio_root_path, class: "font-bold text-ice hover:underline" %>
         <span class="chip bg-ice-50"><%= enum_label(@post, :status) %></span>
         <% if @post.claude? %><span class="chip bg-beak text-white">Rascunho criado pelo Claude</span><% end %>
       </div>
@@ -44,7 +44,7 @@
           <% else %>
             <%= f.button "Publicar", name: "transition", value: "publish", class: "btn-primary",
                   data: { turbo_confirm: "Publicar agora? O post vai aparecer no blog." } %>
-            <%= link_to "Pré-visualizar", preview_painel_post_path(@post), class: "btn-ghost", target: "_blank" %>
+            <%= link_to "Pré-visualizar", preview_studio_post_path(@post), class: "btn-ghost", target: "_blank" %>
             <% unless @post.review? %>
               <%= f.button "Pedir revisão", name: "transition", value: "review", class: "btn-ghost" %>
             <% end %>
@@ -85,7 +85,7 @@
         </div>
       </section>
 
-      <%= link_to "Apagar post", painel_post_path(@post), data: { turbo_method: :delete, turbo_confirm: "Apagar “#{@post.title}”? Não dá para desfazer." },
+      <%= link_to "Apagar post", studio_post_path(@post), data: { turbo_method: :delete, turbo_confirm: "Apagar “#{@post.title}”? Não dá para desfazer." },
             class: "block text-center text-sm font-bold text-beak-ink hover:underline" %>
     </aside>
   </main>

@@ -1,5 +1,5 @@
 class Photo < ApplicationRecord
-  include ActionText::Attachable # pode ser incorporada no texto do post
+  include ActionText::Attachable # can be embedded in the post body
 
   belongs_to :trip, optional: true
   belongs_to :place, optional: true

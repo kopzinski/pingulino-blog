@@ -1,5 +1,5 @@
-module Painel
+module Studio
   class BaseController < ApplicationController
-    layout "painel"
+    layout "studio"
   end
 end

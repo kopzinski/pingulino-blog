@@ -5,14 +5,14 @@
       <h1 class="text-4xl font-bold">Meus posts</h1>
       <p class="text-mute mt-1">Rascunhos do Claude e seus aparecem aqui. Nada vai ao ar sem você clicar em Publicar.</p>
     </div>
-    <%= button_to painel_posts_path, class: "btn-primary" do %>
+    <%= button_to studio_posts_path, class: "btn-primary" do %>
       <span aria-hidden="true" class="text-xl leading-none">+</span> Novo post
     <% end %>
   </div>
 
   <nav class="mt-6 flex gap-2 overflow-x-auto pb-1" aria-label="Filtrar por status">
-    <% [[nil, "Todos", @counts.values.sum], *Painel::PostsController::STATUS_FILTERS.map { [it, enum_label(Post, :status, it), @counts[it].to_i] }].each do |value, label, count| %>
-      <%= link_to painel_root_path(status: value), class: "shrink-0 rounded-full px-4 py-2 font-bold text-[15px] #{@status == value ? "bg-ink text-white" : "bg-white border border-line hover:bg-ice-50"}", "aria-current": (@status == value ? "page" : nil) do %>
+    <% [[nil, "Todos", @counts.values.sum], *Studio::PostsController::STATUS_FILTERS.map { [it, enum_label(Post, :status, it), @counts[it].to_i] }].each do |value, label, count| %>
+      <%= link_to studio_root_path(status: value), class: "shrink-0 rounded-full px-4 py-2 font-bold text-[15px] #{@status == value ? "bg-ink text-white" : "bg-white border border-line hover:bg-ice-50"}", "aria-current": (@status == value ? "page" : nil) do %>
         <%= label %> <span class="<%= @status == value ? "text-white/70" : "text-mute" %>"><%= count %></span>
       <% end %>
     <% end %>
@@ -22,7 +22,7 @@
     <ul class="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
       <% @posts.each do |post| %>
         <li>
-          <%= link_to edit_painel_post_path(post), class: "group block h-full rounded-2xl bg-white border border-line overflow-hidden hover:border-ice focus-visible:outline-3 focus-visible:outline-beak" do %>
+          <%= link_to edit_studio_post_path(post), class: "group block h-full rounded-2xl bg-white border border-line overflow-hidden hover:border-ice focus-visible:outline-3 focus-visible:outline-beak" do %>
             <div class="aspect-[16/7] bg-sand relative">
               <% if post.cover.attached? %>
                 <%= image_tag post.cover, alt: "", class: "absolute inset-0 size-full object-cover" %>

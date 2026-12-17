@@ -1,4 +1,4 @@
-# Ambiente de desenvolvimento (usado pelo bin/pingo). Não é a imagem de produção: essa é o Dockerfile.
+# Development image (used by bin/pingo). Not the production image: that one is Dockerfile.
 FROM ruby:3.4.13-slim
 
 RUN apt-get update -qq && \

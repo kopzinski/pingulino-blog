@@ -1,4 +1,4 @@
-# Leituras por post e por dia, sem cookie e sem dado pessoal.
+# Daily reads per post, with no cookies and no personal data.
 class PostStat < ApplicationRecord
   belongs_to :post
 end

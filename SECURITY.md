@@ -1,14 +1,14 @@
-# Segurança
+# Security
 
-## Como reportar
+## Reporting a vulnerability
 
-Achou uma vulnerabilidade? Não abra issue pública. Use o [aviso privado de segurança do GitHub](../../security/advisories/new) deste repositório. Respondemos assim que possível.
+Please don't open a public issue. Use this repository's [private security advisory](../../security/advisories/new) on GitHub and we'll get back to you as soon as possible.
 
-## Como o projeto se protege
+## How the project protects itself
 
-- **Segredos fora do código.** `config/master.key` e `.env*` estão no `.gitignore`. Em produção, os segredos ficam em variáveis de ambiente.
-- **Sem senha padrão em produção.** Os seeds só criam o usuário de exemplo em desenvolvimento. Em produção, o primeiro admin vem de `ADMIN_EMAIL` e `ADMIN_PASSWORD`.
-- **Painel atrás de login**, com limite de tentativas no login e na troca de senha.
-- **A IA não publica.** Rascunhos criados pelo Claude só vão ao ar com o clique de uma pessoa.
-- **CI** roda Brakeman, bundler-audit, `importmap audit`, RuboCop e os testes a cada pull request. O Dependabot acompanha as dependências.
-- **Revisão antes de publicar.** O agente [`portfolio-guard`](.claude/agents/portfolio-guard.md) procura segredos, dados pessoais e conteúdo de negócio no código e no histórico do git.
+- **Secrets stay out of the code.** `config/master.key` and `.env*` are git-ignored. Production secrets are environment variables.
+- **No default password in production.** Seeds only create the sample user in development and test. In production the first admin comes from `ADMIN_EMAIL` and `ADMIN_PASSWORD`.
+- **The writing studio requires login**, with rate limiting on sign-in and password reset.
+- **AI never publishes.** Drafts created by Claude only go live after a person clicks Publish.
+- **CI** runs Brakeman, bundler-audit, `importmap audit`, RuboCop and the test suite on every pull request. Dependabot tracks dependencies.
+- **Pre-publish review.** The [`portfolio-guard`](.claude/agents/portfolio-guard.md) agent scans the working tree and the full git history for secrets, personal data and business content.

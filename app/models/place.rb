@@ -1,4 +1,4 @@
-# Árvore de destinos (país > estado > região > cidade > local) e ficha prática do lugar.
+# Destination tree (country > state > region > city > spot) plus the place's practical info card.
 class Place < ApplicationRecord
   include Sluggable
   slug_from :name, scope: :parent_id
@@ -32,7 +32,7 @@ class Place < ApplicationRecord
 
   def info_stale?(today: Date.current) = info_checked_on.present? && info_checked_on < today - 12.months
 
-  # Aceita links do Google Maps com "@lat,lng" ou "!3dlat!4dlng" (este é o pino exato do lugar).
+  # Accepts Google Maps links with "@lat,lng" or "!3dlat!4dlng" (the latter is the exact pin of the place).
   def self.coordinates_from_maps_url(url)
     return if url.blank?
     if (m = url.match(/!3d(-?\d+\.\d+)!4d(-?\d+\.\d+)/)) || (m = url.match(/@(-?\d+\.\d+),(-?\d+\.\d+)/)) ||

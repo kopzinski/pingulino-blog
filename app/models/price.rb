@@ -1,4 +1,4 @@
-# Preço observado: sempre na moeda em que foi cobrado, com data e fonte.
+# An observed price: always in the currency it was charged in, with date and source.
 class Price < ApplicationRecord
   belongs_to :place, optional: true
   belongs_to :trip, optional: true
@@ -12,14 +12,14 @@ class Price < ApplicationRecord
   validates :label, :observed_on, presence: true
   validates :amount_cents, numericality: { only_integer: true, greater_than_or_equal_to: 0 }
   validates :currency, format: { with: /\A[A-Z]{3}\z/ }
-  validate { errors.add(:base, "precisa de um lugar ou de uma parada") if place_id.nil? && stop_id.nil? }
+  validate { errors.add(:base, :place_or_stop_required) if place_id.nil? && stop_id.nil? }
 
   before_validation { self.trip ||= stop&.trip }
 
   def amount = amount_cents.to_d / 100
   def free? = amount_cents.zero?
 
-  # Valor em outra moeda pela cotação registrada na viagem (nunca pela de hoje).
+  # Amount in another currency using the trip's recorded rate (never today's rate).
   def amount_in(currency)
     return amount if currency == self.currency
     return unless trip

@@ -1,6 +1,6 @@
 class Post < ApplicationRecord
   include Sluggable
-  # Enquanto não foi publicado, o endereço acompanha o título.
+  # Until the post is published, the slug follows the title.
   slug_from :title, regenerate_if: -> { published_at.nil? && will_save_change_to_title? }
 
   belongs_to :author
@@ -26,7 +26,7 @@ class Post < ApplicationRecord
 
   before_validation { self.published_at ||= Time.current if published? }
 
-  # Posts que um usuário pode editar: admin vê todos; autor, os dos perfis em que escreve.
+  # Posts a user may edit: admins see all; authors see those of the bylines they belong to.
   def self.editable_by(user)
     user.admin? ? all : where(author_id: user.author_ids)
   end
@@ -38,7 +38,7 @@ class Post < ApplicationRecord
     self.tags = names.map { |name| Tag.find_by(slug: name.parameterize) || Tag.new(name: name) }
   end
 
-  # Lugares citados no roteiro, na ordem em que aparecem.
+  # Places in the itinerary, in the order they appear.
   def itinerary_places
     return Place.none unless trip
     trip.stops.reorder("itinerary_days.position", "stops.position").includes(:place).filter_map(&:place).uniq

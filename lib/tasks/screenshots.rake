@@ -1,36 +1,36 @@
-# Tira prints das telas principais no computador e no celular.
-# Uso: bin/pingo prints            (telas padrão)
-#      bin/pingo prints /painel /  (só as páginas indicadas)
-# Precisa do blog rodando; salva em tmp/prints.
-desc "Tira prints das telas do blog (computador e celular)"
-task prints: :environment do
+# Full-page screenshots of the main screens at desktop and mobile sizes.
+# Usage: bin/pingo screenshots             (default pages)
+#        bin/pingo screenshots /painel /   (only the given paths)
+# Needs the app running; saves to tmp/screenshots. Messages are pt-BR for non-technical users.
+desc "Take desktop and mobile screenshots of the blog"
+task screenshots: :environment do
   abort "Os prints só rodam em desenvolvimento." unless Rails.env.development?
 
   require "capybara"
   require "capybara/cuprite"
 
-  base_url = ENV.fetch("PRINTS_URL", "http://localhost:#{ENV.fetch("PORT", 3000)}")
-  email = ENV.fetch("PRINTS_EMAIL", "admin@pingulino.test")
-  password = ENV.fetch("PRINTS_PASSWORD", ENV.fetch("SEED_ADMIN_PASSWORD", "pingulino-dev"))
-  out = Rails.root.join("tmp/prints")
+  base_url = ENV.fetch("SCREENSHOT_URL", "http://localhost:#{ENV.fetch("PORT", 3000)}")
+  email = ENV.fetch("SCREENSHOT_EMAIL", "admin@pingulino.test")
+  password = ENV.fetch("SCREENSHOT_PASSWORD", ENV.fetch("SEED_ADMIN_PASSWORD", "pingulino-dev"))
+  out = Rails.root.join("tmp/screenshots")
   FileUtils.mkdir_p(out)
 
-  pages = ENV["PRINTS_PAGES"].to_s.split.presence
+  pages = ENV["SCREENSHOT_PAGES"].to_s.split.presence
   pages ||= begin
     post = Post.order(:id).first
     [ "/", "/painel", ("/painel/posts/#{post.id}/edit" if post), ("/painel/posts/#{post.id}/preview" if post) ].compact
   end
 
-  sizes = { "computador" => [ 1280, 900 ], "celular" => [ 390, 844 ] }
+  sizes = { "desktop" => [ 1280, 900 ], "mobile" => [ 390, 844 ] }
 
-  Capybara.register_driver(:prints) do |app|
-    Capybara::Cuprite::Driver.new(app, headless: true, window_size: sizes["computador"], process_timeout: 30,
+  Capybara.register_driver(:screenshots) do |app|
+    Capybara::Cuprite::Driver.new(app, headless: true, window_size: sizes["desktop"], process_timeout: 30,
                                        timeout: 20, browser_path: ENV["BROWSER_PATH"],
                                        browser_options: { "no-sandbox" => nil, "disable-dev-shm-usage" => nil })
   end
   Capybara.run_server = false
   Capybara.app_host = base_url
-  session = Capybara::Session.new(:prints)
+  session = Capybara::Session.new(:screenshots)
 
   session.visit "/session/new"
   session.fill_in "E-mail", with: email
@@ -45,8 +45,8 @@ task prints: :environment do
     session.current_window.resize_to(width, height)
     pages.each do |path|
       session.visit path
-      sleep 0.8 # fontes e editor terminam de carregar
-      name = path.delete_prefix("/").tr("/", "-").presence || "inicio"
+      sleep 0.8 # let web fonts and the editor finish loading
+      name = path.delete_prefix("/").tr("/", "-").presence || "home"
       file = out.join("#{name}-#{label}.png")
       session.save_screenshot(file.to_s, full: true)
       saved << file.relative_path_from(Rails.root).to_s

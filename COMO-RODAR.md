@@ -14,7 +14,7 @@ Você não precisa instalar Ruby, banco de dados nem nada técnico. Só o Docker
 Com o Docker Desktop aberto, no Terminal, dentro da pasta do projeto:
 
 ```bash
-bin/pingo iniciar
+bin/pingo start
 ```
 
 Na primeira vez demora alguns minutos. Quando terminar, o painel abre sozinho no navegador:
@@ -28,7 +28,7 @@ Esses dados são só do seu computador. Nada do que você fizer aqui aparece no 
 Para desligar:
 
 ```bash
-bin/pingo parar
+bin/pingo stop
 ```
 
 ## Outros comandos
@@ -36,16 +36,16 @@ bin/pingo parar
 | Comando | Para que serve |
 |---|---|
 | `bin/pingo status` | Mostra se o blog está rodando |
-| `bin/pingo prints` | Tira prints das telas principais, no computador e no celular, e abre a pasta `tmp/prints` |
-| `bin/pingo prints /painel /posts/meu-post` | Tira prints só das páginas indicadas |
-| `bin/pingo testes` | Roda os testes automáticos |
+| `bin/pingo screenshots` | Tira prints das telas principais, no computador e no celular, e abre a pasta `tmp/screenshots` |
+| `bin/pingo screenshots /painel /posts/meu-post` | Tira prints só das páginas indicadas |
+| `bin/pingo test` | Roda os testes automáticos |
 | `bin/pingo logs` | Mostra o que o servidor está fazendo (Ctrl+C para sair) |
-| `bin/pingo resetar` | Apaga os dados do seu computador e volta para o post de exemplo |
+| `bin/pingo reset` | Apaga os dados do seu computador e volta para o post de exemplo |
 
 ## Deu problema?
 
 - **"O Docker está instalado, mas não está aberto"**: abra o Docker Desktop e rode de novo.
-- **A porta 3000 já está em uso**: rode `PINGO_PORT=3001 bin/pingo iniciar` e use http://localhost:3001.
+- **A porta 3000 já está em uso**: rode `PINGO_PORT=3001 bin/pingo start` e use http://localhost:3001.
 - **Qualquer outra coisa**: rode `bin/pingo logs`, copie as últimas linhas e mande para quem cuida do código (ou para o Claude).
 
 ## Para quem é técnico
