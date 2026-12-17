@@ -125,7 +125,7 @@ case "${1:-help}" in
     echo "Não afeta o blog no ar."
     read -r -p "Continuar? (s/N) " answer
     if [ "${answer}" = "s" ] || [ "${answer}" = "S" ]; then
-      docker compose exec -T -e DISABLE_DATABASE_ENVIRONMENT_CHECK=1 web bin/rails db:reset
+      docker compose exec -T web bin/rails db:seed:replant
       success "Dados de exemplo restaurados."
     else
       echo "Nada foi apagado."
