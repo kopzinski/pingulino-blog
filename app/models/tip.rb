@@ -1,4 +1,4 @@
-# "Dica do Pingo": dica, alerta ou curiosidade. Ligada ao lugar para reaparecer em outros posts.
+# "Dica do Pingo": a tip, warning or trivia. Linked to a place so it can resurface in other posts.
 class Tip < ApplicationRecord
   include ActionText::Attachable
 

@@ -1,4 +1,4 @@
-# Perfil público que assina os posts (ex.: Pingo). Vários logins podem escrever como ele.
+# Public byline that signs posts (e.g. Pingo). Several logins can write as the same author.
 class Author < ApplicationRecord
   include Sluggable
   slug_from :name

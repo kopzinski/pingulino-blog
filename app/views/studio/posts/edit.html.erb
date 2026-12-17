@@ -1,0 +1,92 @@
+<% content_for :title, @post.title %>
+<%= form_with model: @post, url: studio_post_path(@post), method: :patch,
+      data: { controller: "autosave", autosave_url_value: studio_post_path(@post, format: :json),
+              action: "input->autosave#schedule change->autosave#schedule lexxy:change->autosave#schedule" } do |f| %>
+  <main class="mx-auto max-w-6xl px-4 py-6 grid gap-6 lg:grid-cols-[minmax(0,1fr)_320px]">
+    <div class="min-w-0">
+      <div class="flex flex-wrap items-center gap-2 text-sm">
+        <%= link_to "← Meus posts", studio_root_path, class: "font-bold text-ice hover:underline" %>
+        <span class="chip bg-ice-50"><%= enum_label(@post, :status) %></span>
+        <% if @post.claude? %><span class="chip bg-beak text-white">Rascunho criado pelo Claude</span><% end %>
+      </div>
+
+      <% if @post.errors.any? %>
+        <div class="mt-4 rounded-xl bg-sand text-sand-ink px-4 py-3" role="alert">
+          <p class="font-bold">Não deu para salvar:</p>
+          <ul class="list-disc pl-5"><% @post.errors.full_messages.each do |m| %><li><%= m %></li><% end %></ul>
+        </div>
+      <% end %>
+
+      <%= f.label :title, class: "sr-only" %>
+      <%= f.text_area :title, rows: 1, placeholder: "Título do post",
+            class: "mt-4 w-full resize-none bg-transparent font-display text-4xl sm:text-5xl font-bold leading-tight outline-none field-sizing-content placeholder:text-mute/50" %>
+
+      <%= f.label :excerpt, "Chamada (aparece na lista de posts e no Google)", class: "label mt-3" %>
+      <%= f.text_area :excerpt, rows: 2, class: "field field-sizing-content min-h-16", placeholder: "Uma ou duas frases que dão vontade de ler." %>
+
+      <div class="mt-5 rounded-2xl bg-white border border-line p-2 sm:p-4 min-h-[420px]">
+        <%= f.label :body, class: "sr-only" %>
+        <%= f.rich_text_area :body, placeholder: "Conte a viagem…" %>
+      </div>
+    </div>
+
+    <aside class="space-y-4 lg:sticky lg:top-4 lg:self-start">
+      <section class="rounded-2xl bg-white border border-line p-4">
+        <p class="text-sm text-mute" data-autosave-target="status" aria-live="polite">
+          Salvo às <%= l(@post.updated_at, format: "%H:%M") %>
+        </p>
+        <div class="mt-3 grid gap-2">
+          <% if @post.published? %>
+            <%= f.button "Salvar alterações", class: "btn-ice" %>
+            <%= link_to "Ver no blog", post_path(@post.slug), class: "btn-ghost", target: "_blank" %>
+            <%= f.button "Voltar para rascunho", name: "transition", value: "draft", class: "btn-ghost",
+                  data: { turbo_confirm: "O post vai sair do blog. Continuar?" } %>
+          <% else %>
+            <%= f.button "Publicar", name: "transition", value: "publish", class: "btn-primary",
+                  data: { turbo_confirm: "Publicar agora? O post vai aparecer no blog." } %>
+            <%= link_to "Pré-visualizar", preview_studio_post_path(@post), class: "btn-ghost", target: "_blank" %>
+            <% unless @post.review? %>
+              <%= f.button "Pedir revisão", name: "transition", value: "review", class: "btn-ghost" %>
+            <% end %>
+          <% end %>
+        </div>
+      </section>
+
+      <section class="rounded-2xl bg-white border border-line p-4 space-y-4">
+        <div>
+          <%= f.label :author_id, "Assinado por", class: "label" %>
+          <%= f.collection_select :author_id, (Current.user.admin? ? Author.order(:name) : Current.user.authors), :id, :name, {}, class: "field" %>
+        </div>
+        <div>
+          <%= f.label :kind, "Tipo", class: "label" %>
+          <%= f.select :kind, Post.kinds.keys.map { [enum_label(Post, :kind, it), it] }, {}, class: "field" %>
+        </div>
+        <div>
+          <%= f.label :trip_id, "Viagem", class: "label" %>
+          <%= f.collection_select :trip_id, Trip.order(starts_on: :desc), :id, :title, { include_blank: "Sem viagem" }, class: "field" %>
+          <p class="text-sm text-mute mt-1">O roteiro e a tabela de dicas práticas vêm da viagem.</p>
+        </div>
+        <div>
+          <%= f.label :tag_list, "Tags", class: "label" %>
+          <%= f.text_field :tag_list, class: "field", placeholder: "feriado, de carro, compras" %>
+          <p class="text-sm text-mute mt-1">Separe por vírgula.</p>
+        </div>
+        <div>
+          <%= f.label :cover, "Capa", class: "label" %>
+          <% if @post.cover.attached? %>
+            <%= image_tag @post.cover, alt: "", class: "mb-2 rounded-xl aspect-[16/9] w-full object-cover" %>
+          <% end %>
+          <%= f.file_field :cover, accept: "image/jpeg,image/png,image/webp", class: "block w-full text-sm file:btn-ghost file:mr-3",
+                data: { action: "change->autosave#saveNow" } %>
+        </div>
+        <div>
+          <%= f.label :published_at, "Publicar em (opcional, para agendar)", class: "label" %>
+          <%= f.datetime_field :published_at, class: "field" %>
+        </div>
+      </section>
+
+      <%= link_to "Apagar post", studio_post_path(@post), data: { turbo_method: :delete, turbo_confirm: "Apagar “#{@post.title}”? Não dá para desfazer." },
+            class: "block text-center text-sm font-bold text-beak-ink hover:underline" %>
+    </aside>
+  </main>
+<% end %>

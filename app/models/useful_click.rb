@@ -1,4 +1,4 @@
-# Cliques que medem utilidade: abrir o mapa, o site do lugar, a reserva.
+# Clicks that measure usefulness: opening the map, the place's website, the booking link.
 class UsefulClick < ApplicationRecord
   belongs_to :post
   belongs_to :place, optional: true
