@@ -1,0 +1,56 @@
+<% content_for :title, "Meus posts" %>
+<main class="mx-auto max-w-6xl px-4 py-8">
+  <div class="flex flex-wrap items-end justify-between gap-4">
+    <div>
+      <h1 class="text-4xl font-bold">Meus posts</h1>
+      <p class="text-mute mt-1">Rascunhos do Claude e seus aparecem aqui. Nada vai ao ar sem você clicar em Publicar.</p>
+    </div>
+    <%= button_to studio_posts_path, class: "btn-primary" do %>
+      <span aria-hidden="true" class="text-xl leading-none">+</span> Novo post
+    <% end %>
+  </div>
+
+  <nav class="mt-6 flex gap-2 overflow-x-auto pb-1" aria-label="Filtrar por status">
+    <% [[nil, "Todos", @counts.values.sum], *Studio::PostsController::STATUS_FILTERS.map { [it, enum_label(Post, :status, it), @counts[it].to_i] }].each do |value, label, count| %>
+      <%= link_to studio_root_path(status: value), class: "shrink-0 rounded-full px-4 py-2 font-bold text-[15px] #{@status == value ? "bg-ink text-white" : "bg-white border border-line hover:bg-ice-50"}", "aria-current": (@status == value ? "page" : nil) do %>
+        <%= label %> <span class="<%= @status == value ? "text-white/70" : "text-mute" %>"><%= count %></span>
+      <% end %>
+    <% end %>
+  </nav>
+
+  <% if @posts.any? %>
+    <ul class="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+      <% @posts.each do |post| %>
+        <li>
+          <%= link_to edit_studio_post_path(post), class: "group block h-full rounded-2xl bg-white border border-line overflow-hidden hover:border-ice focus-visible:outline-3 focus-visible:outline-beak" do %>
+            <div class="aspect-[16/7] bg-sand relative">
+              <% if post.cover.attached? %>
+                <%= image_tag post.cover, alt: "", class: "absolute inset-0 size-full object-cover" %>
+              <% else %>
+                <svg viewBox="0 0 320 140" class="absolute inset-0 size-full" aria-hidden="true" preserveAspectRatio="xMidYMid slice"><rect width="320" height="140" fill="#f7e7cc"/><path d="M0 100 C 80 60, 160 70, 220 90 C 260 100, 300 85, 320 80 L320 140 L0 140 Z" fill="#f0c48f"/><path d="M0 120 C 100 95, 200 110, 320 105 L320 140 L0 140 Z" fill="#e8a865"/><circle cx="250" cy="45" r="16" fill="#fff4de"/></svg>
+              <% end %>
+              <div class="absolute left-3 top-3 flex gap-1.5">
+                <span class="chip <%= { "draft" => "bg-white text-ink", "review" => "bg-ice text-white", "published" => "bg-[#1d7a46] text-white", "archived" => "bg-ink/80 text-white" }[post.status] %>"><%= enum_label(post, :status) %></span>
+                <% if post.claude? %><span class="chip bg-beak text-white">Claude</span><% end %>
+              </div>
+            </div>
+            <div class="p-4">
+              <h2 class="text-xl font-bold group-hover:text-ice"><%= post.title %></h2>
+              <p class="text-sm text-mute mt-1">
+                <%= enum_label(post, :kind) %> · por <%= post.author.name %>
+                <% if post.trip %> · <%= post.trip.title %><% end %>
+              </p>
+              <p class="text-sm text-mute mt-2">Editado há <%= time_ago_in_words(post.updated_at) %></p>
+            </div>
+          <% end %>
+        </li>
+      <% end %>
+    </ul>
+  <% else %>
+    <div class="mt-10 rounded-2xl border-2 border-dashed border-line bg-white p-10 text-center">
+      <%= render "shared/logo", class: "size-14 mx-auto" %>
+      <p class="mt-3 text-lg font-bold">Nenhum post <%= @status ? "com esse status" : "ainda" %>.</p>
+      <p class="text-mute">Comece um do zero ou peça um rascunho ao Claude.</p>
+    </div>
+  <% end %>
+</main>

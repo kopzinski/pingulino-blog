@@ -1,20 +1,20 @@
-# Seeds do Pingulino.
+# Pingulino seeds.
 #
-# Em desenvolvimento e teste: carrega a viagem de EXEMPLO FICTÍCIA de db/seeds/exemplo.rb
-# (lugares, preços e cotações inventados). Conteúdo real de viagens nunca entra no repositório.
+# Development and test: loads the FICTIONAL sample trip from db/seeds/sample_trip.rb
+# (invented places, prices and exchange rates). Real trip content never goes into the repository.
 #
-# Em produção (o db:prepare roda os seeds num banco novo): não cria dados de exemplo nem senha padrão.
-# Só cria o primeiro admin se ADMIN_EMAIL e ADMIN_PASSWORD estiverem definidos no ambiente.
+# Production (db:prepare runs seeds on a fresh database): no sample data and no default password.
+# The first admin is created only when ADMIN_EMAIL and ADMIN_PASSWORD are set.
 
 if Rails.env.local?
-  load Rails.root.join("db/seeds/exemplo.rb")
+  load Rails.root.join("db/seeds/sample_trip.rb")
 elsif ENV["ADMIN_EMAIL"].present? && ENV["ADMIN_PASSWORD"].present?
   User.find_or_create_by!(email_address: ENV["ADMIN_EMAIL"]) do |u|
     u.name = ENV.fetch("ADMIN_NAME", "Admin")
     u.role = :admin
     u.password = ENV["ADMIN_PASSWORD"]
   end
-  puts "Admin de produção garantido."
+  puts "Production admin ensured."
 else
-  puts "Seeds de produção: nada a fazer (defina ADMIN_EMAIL e ADMIN_PASSWORD para criar o primeiro admin)."
+  puts "Production seeds: nothing to do (set ADMIN_EMAIL and ADMIN_PASSWORD to create the first admin)."
 end

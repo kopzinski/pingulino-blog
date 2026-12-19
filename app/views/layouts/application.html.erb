@@ -1,32 +1,27 @@
 <!DOCTYPE html>
-<html>
+<html lang="pt-BR">
   <head>
-    <title><%= content_for(:title) || "Pingo Blog" %></title>
-    <meta name="viewport" content="width=device-width,initial-scale=1">
-    <meta name="apple-mobile-web-app-capable" content="yes">
-    <meta name="application-name" content="Pingo Blog">
-    <meta name="mobile-web-app-capable" content="yes">
-    <%= csrf_meta_tags %>
-    <%= csp_meta_tag %>
-
-    <%= yield :head %>
-
-    <%# Enable PWA manifest for installable apps (make sure to enable in config/routes.rb too!) %>
-    <%#= tag.link rel: "manifest", href: pwa_manifest_path(format: :json) %>
-
-    <link rel="icon" href="/icon.png" type="image/png">
-    <link rel="icon" href="/icon.svg" type="image/svg+xml">
-    <link rel="apple-touch-icon" href="/icon.png">
-
-    <%# Includes all stylesheet files in app/assets/stylesheets %>
-    <%= stylesheet_link_tag "lexxy", "data-turbo-track": "reload" %>
-    <%= stylesheet_link_tag :app, "data-turbo-track": "reload" %>
-    <%= javascript_importmap_tags %>
+    <title><%= [content_for(:title), "Pingulino Aventureiro"].compact.join(" · ") %></title>
+    <%= render "layouts/head" %>
   </head>
-
-  <body>
-    <main class="container mx-auto mt-28 px-5 flex">
-      <%= yield %>
-    </main>
+  <body class="min-h-screen flex flex-col">
+    <%= yield :banner %>
+    <header class="bg-ice text-white">
+      <div class="mx-auto max-w-5xl px-4 h-16 flex items-center justify-between">
+        <%= link_to root_path, class: "flex items-center gap-2 font-display text-xl font-bold" do %>
+          <%= render "shared/logo" %> Pingulino Aventureiro
+        <% end %>
+        <% if authenticated? %>
+          <%= link_to "Painel", studio_root_path, class: "font-bold text-ice-50 hover:text-white" %>
+        <% end %>
+      </div>
+    </header>
+    <% flash.each do |type, message| %>
+      <div class="mx-auto max-w-5xl w-full px-4 mt-4" id="<%= type %>" role="<%= type == "alert" ? "alert" : "status" %>"><p class="rounded-xl <%= type == "alert" ? "bg-sand text-sand-ink" : "bg-ice-50" %> px-4 py-3 font-semibold"><%= message %></p></div>
+    <% end %>
+    <div class="flex-1"><%= yield %></div>
+    <footer class="bg-ink text-white/80 mt-16">
+      <div class="mx-auto max-w-5xl px-4 py-8 text-sm">Pingulino Aventureiro · roteiros com preço, data e lugar certinho.</div>
+    </footer>
   </body>
 </html>

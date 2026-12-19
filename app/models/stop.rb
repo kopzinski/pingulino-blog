@@ -1,4 +1,4 @@
-# Cada coisa feita (ou tentada) num dia da viagem.
+# Each thing done (or attempted) on a day of the trip.
 class Stop < ApplicationRecord
   belongs_to :itinerary_day
   belongs_to :place, optional: true

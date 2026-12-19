@@ -1,11 +1,11 @@
 class CreateBlogSchema < ActiveRecord::Migration[8.1]
   def change
-    # Perfil público que assina os posts (ex.: Pingo). Separado do login (User).
+    # Public byline that signs posts (e.g. Pingo). Separate from the login (User).
     create_table :authors do |t|
       t.string :name, null: false
       t.string :slug, null: false, index: { unique: true }
       t.text :bio
-      t.text :voice_guide # como o autor "fala"; usado pelo Claude via MCP
+      t.text :voice_guide # how the author "sounds"; used by Claude through the MCP server
       t.timestamps
     end
 
@@ -16,7 +16,7 @@ class CreateBlogSchema < ActiveRecord::Migration[8.1]
     end
     add_index :author_memberships, [ :author_id, :user_id ], unique: true
 
-    # Árvore de destinos (país > estado > região > cidade > local) e ficha prática.
+    # Destination tree (country > state > region > city > spot) and practical info.
     create_table :places do |t|
       t.string :name, null: false
       t.string :slug, null: false
@@ -112,11 +112,11 @@ class CreateBlogSchema < ActiveRecord::Migration[8.1]
       t.timestamps
     end
 
-    # Preço observado: sempre na moeda original, com data e fonte.
+    # Observed price: always in the original currency, with date and source.
     create_table :prices do |t|
       t.references :place, foreign_key: true
-      t.references :trip, foreign_key: true # define a cotação usada
-      t.references :stop, foreign_key: true # quando foi gasto na viagem
+      t.references :trip, foreign_key: true # determines which rates apply
+      t.references :stop, foreign_key: true # when the money was spent on the trip
       t.string :label, null: false
       t.bigint :amount_cents, null: false
       t.string :currency, null: false
@@ -128,8 +128,8 @@ class CreateBlogSchema < ActiveRecord::Migration[8.1]
       t.timestamps
     end
 
-    # Cotação registrada à mão para a viagem. Notação de câmbio: 1 base = rate quote
-    # (ex.: base USD, quote ARS, rate 1230 => 1 dólar = 1.230 pesos).
+    # Exchange rate entered by hand for a trip. Notation: 1 base = rate quote
+    # (e.g. base USD, quote ARS, rate 1230 => 1 dollar = 1,230 pesos).
     create_table :exchange_rates do |t|
       t.references :trip, null: false, foreign_key: true
       t.date :rate_on, null: false
@@ -137,7 +137,7 @@ class CreateBlogSchema < ActiveRecord::Migration[8.1]
       t.string :quote_currency, null: false
       t.decimal :rate, precision: 18, scale: 6, null: false
       t.string :kind, null: false, default: "official"
-      t.boolean :reference_only, null: false, default: false # só para mostrar; não converte preços
+      t.boolean :reference_only, null: false, default: false # shown only; never used to convert prices
       t.string :notes
       t.timestamps
     end
@@ -155,7 +155,7 @@ class CreateBlogSchema < ActiveRecord::Migration[8.1]
     end
     add_index :post_tags, [ :post_id, :tag_id ], unique: true
 
-    # Métricas agregadas por dia, sem cookie e sem dado pessoal.
+    # Daily aggregated metrics, with no cookies and no personal data.
     create_table :post_stats do |t|
       t.references :post, null: false, foreign_key: true
       t.date :stat_on, null: false

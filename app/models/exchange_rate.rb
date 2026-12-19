@@ -1,5 +1,5 @@
-# Cotação registrada à mão para a viagem. 1 base = rate quote
-# (ex.: base USD, quote ARS, rate 1230 => 1 dólar = 1.230 pesos).
+# Exchange rate entered by hand for a trip. Notation: 1 base = rate quote
+# (e.g. base USD, quote ARS, rate 1230 => 1 dollar = 1,230 pesos).
 class ExchangeRate < ApplicationRecord
   belongs_to :trip
 
@@ -12,9 +12,9 @@ class ExchangeRate < ApplicationRecord
 
   scope :usable, -> { where(reference_only: false) }
 
-  # Converte amount de `from` para `to` usando só as cotações da viagem.
-  # Usa a cotação mais recente até a data (ou a primeira depois, se não houver anterior)
-  # e passa pelo dólar quando não existe par direto. Retorna nil se não houver cotação.
+  # Converts amount from `from` to `to` using only the trip's rates.
+  # Uses the latest rate on or before the date (or the first one after it, if none before)
+  # and goes through USD when there is no direct pair. Returns nil when no rate exists.
   def self.convert(amount, from:, to:, on:, rates:)
     return amount if from == to
     direct = factor(from, to, on, rates)
